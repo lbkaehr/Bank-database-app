@@ -9,11 +9,13 @@ def create_app():
 
     from .accounts import accounts
     from .reports import reports
-    app.register_blueprint(accounts)
-    app.register_blueprint(reports)
+    app.register_blueprint(accounts, url_prefix='/')
+    app.register_blueprint(reports, url_prefix='/')
 
-    with app.app_context():
-        from . import models
-        db.create_all()
+    create_database(app)
 
     return app
+
+def create_database(app):
+    with app.app_context():
+        db.create_all()
