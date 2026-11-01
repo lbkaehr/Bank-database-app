@@ -22,4 +22,12 @@ def create_app():
 
 def create_database(app):
     with app.app_context():
+        from .models import AccountType
         db.create_all()
+
+        if db.session.query(AccountType).count() == 0:
+            db.session.add_all([
+                AccountType(type_id=1, type_name="Checking"),
+                AccountType(type_id=2, type_name="Savings")
+            ])
+            db.session.commit()
