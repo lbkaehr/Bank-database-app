@@ -13,8 +13,8 @@ class Customer(db.Model):
 class Transaction(db.Model):
     __tablename__ = "transactions"
     transaction_id = db.Column(db.Integer, primary_key=True)
-    source_account = db.Column(db.Integer, db.ForeignKey('account.account_number'),nullable=True)
-    destination_account = db.Column(db.Integer, db.ForeignKey('account.account_number'),nullable=True)
+    source_account = db.Column(db.Integer, db.ForeignKey('accounts.account_number'),nullable=True)
+    destination_account = db.Column(db.Integer, db.ForeignKey('accounts.account_number'),nullable=True)
     amount_cents = db.Column(db.BigInteger, nullable=False)
     date_time = db.Column(db.Date, default=func.now())
 
