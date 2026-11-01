@@ -4,4 +4,4 @@ accounts = Blueprint('accounts', __name__)
 
 @accounts.route('/')
 def home():
-    return render_template("accounts.html")
+    return render_template("/accounts/accounts.html")
