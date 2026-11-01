@@ -7,10 +7,12 @@ def create_app():
     app.config.from_object(Config)
     db.init_app(app)
 
+    from .views import views
     from .accounts import accounts
-    from .reports import reports
-    app.register_blueprint(accounts, url_prefix='/')
-    app.register_blueprint(reports, url_prefix='/')
+    #from .reports import reports
+    app.register_blueprint(accounts, url_prefix='/accounts')
+    #app.register_blueprint(reports, url_prefix='/')
+    app.register_blueprint(views, url_prefix='/')
 
     create_database(app)
 
