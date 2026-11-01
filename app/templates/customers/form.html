@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block title %} Create Customer {% endblock %} {%
+block content %}
+<form method="POST">
+  <h3 align="center">Create Customer</h3>
+
+  <div class="form-group">
+    <label for="customer_name">Name</label>
+    <input
+      type="text"
+      class="form-control"
+      id="customer_name"
+      name="customer_name"
+      placeholder="Enter customer name"
+    />
+  </div>
+  <div class="form-group">
+    <label for="ssn">SSN</label>
+    <input
+      type="text"
+      class="form-control"
+      id="ssn"
+      name="ssn"
+      placeholder="Enter SSN"
+    />
+  </div>
+  <div class="form-group">
+    <label for="email">Email Address</label>
+    <input
+      type="email"
+      class="form-control"
+      id="email"
+      name="email"
+      placeholder="Enter email"
+    />
+  </div>
+  <div class="form-group">
+    <label for="phone">Phone</label>
+    <input
+      type="text"
+      class="form-control"
+      id="phone"
+      name="phone"
+      placeholder="Enter phone number"
+    />
+  </div>
+
+  <br />
+  <button type="submit" class="btn btn-primary">Submit</button>
+</form>
+
+{% endblock %}
