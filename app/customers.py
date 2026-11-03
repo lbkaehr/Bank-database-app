@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from .models import Customer
 from . import db
+from sqlalchemy import select
 
 customers = Blueprint('customers', __name__)
 
@@ -33,3 +34,7 @@ def create():
 
     return render_template('customers/form.html')
 
+@customers.route('/list')
+def list():
+    rows = db.session.scalars(select(Customer).order_by(Customer.customer_name)).all()
+    return render_template('customers/list.html', customers=rows)
