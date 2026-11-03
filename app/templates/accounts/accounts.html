@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block title %} Accounts {% endblock %} {% block
+{% extends "base.html" %}{% block title %} Accounts Home {% endblock %} {% block
 content %}
 <h1 align="center">Accounts</h1>
 <div class="list-group mx-auto text-center" style="max-width: 20rem">
@@ -6,11 +6,11 @@ content %}
     href="{{ url_for('accounts.create') }}"
     class="list-group-item list-group-item-action"
     >Create Account</a
-    <a
+  >
+  <a
     href="{{ url_for('accounts.list') }}"
     class="list-group-item list-group-item-action"
     >List Accounts</a
-  >
   >
 </div>
 
