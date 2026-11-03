@@ -10,9 +10,11 @@ def create_app():
     from .views import views
     from .accounts import accounts
     from .customers import customers
+    from .transactions import transactions
     #from .reports import reports
     app.register_blueprint(accounts, url_prefix='/accounts')
     app.register_blueprint(customers, url_prefix='/customers')
+    app.register_blueprint(transactions, url_prefix='/transactions')
     #app.register_blueprint(reports, url_prefix='/')
     app.register_blueprint(views, url_prefix='/')
 

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %} Transactions Home {% endblock %} {%
+block content %}
+<h1 align="center">Transactions</h1>
+<div class="list-group mx-auto text-center" style="max-width: 20rem">
+  <a
+    href="{{ url_for('transactions.create') }}"
+    class="list-group-item list-group-item-action"
+    >Create Transaction</a
+  >
+  <a
+    href="{{ url_for('transactions.list') }}"
+    class="list-group-item list-group-item-action"
+    >List Transactions</a
+  >
+</div>
+
+{% endblock %}
