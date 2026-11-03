@@ -24,15 +24,17 @@ class Account(db.Model):
     account_number = db.Column(db.Integer, primary_key=True)
     owner_id = db.Column(db.Integer, db.ForeignKey('customers.customer_id'), nullable=False)
     type_id = db.Column(db.Integer, db.ForeignKey('account_types.type_id'), nullable=False)
-    creation_date = db.Column(db.Date, server_default=func.now(), nullable=False)
+    creation_date = db.Column(db.Date, server_default=func.current_date(), nullable=False)
     account_name = db.Column(db.String(255), nullable=True)
     balance_cents = db.Column(db.BigInteger, default=0, nullable=False)
+    owner = db.relationship("Customer")
+    account_type = db.relationship("AccountType")
 
 class Card(db.Model):
     __tablename__ = "cards"
     card_number = db.Column(db.Integer, primary_key=True)
     account_number = db.Column(db.Integer, db.ForeignKey('accounts.account_number'), nullable=False)
-    expiration_date = db.Column(db.Date, server_default=func.now(), nullable=False)
+    expiration_date = db.Column(db.Date, server_default=func.current_date(), nullable=False)
 
 
 class AccountType(db.Model):

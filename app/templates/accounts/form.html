@@ -3,8 +3,8 @@ block content %}
 <form method="POST">
   <h3 align="center">Create Account</h3>
   <div class="form-group">
-    <label for="type_id">Customer Select</label>
-    <select name="type_id" class="form-select">
+    <label for="owner_id">Customer Select</label>
+    <select name="owner_id" class="form-select">
       {% for c in customers %}
       <option value="{{ c.customer_id }}">
         {{ c.customer_id, c.customer_name }}
@@ -39,7 +39,8 @@ block content %}
       class="form-control"
       id="balance_cents"
       name="balance_cents"
-      placeholder="Enter Starting Account Balance"
+      step="1"
+      placeholder="0"
     />
   </div>
   <br />
