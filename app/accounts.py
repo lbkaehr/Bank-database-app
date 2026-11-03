@@ -13,3 +13,7 @@ def create():
     types = db.session.scalars(select(AccountType).order_by(AccountType.type_name)).all()
     customers = db.session.scalars(select(Customer).order_by(Customer.customer_id)).all()
     return render_template("/accounts/form.html", types=types, customers=customers)
+
+@accounts.route('/list')
+def list():
+    return render_template("/accounts/list.html")
