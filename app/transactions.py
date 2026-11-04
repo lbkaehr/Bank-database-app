@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from . import db
 from .models import Transaction, Account
-from sqlalchemy import select
+from sqlalchemy import select, or_
 transactions = Blueprint('transactions', __name__)
 
 

@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
 from . import db
-from .models import AccountType, Customer, Account
+from .models import AccountType, Customer, Account, Transaction
 from sqlalchemy import select, or_
 accounts = Blueprint('accounts', __name__)
 
@@ -42,7 +42,7 @@ def edit(account_number):
         owner_id = request.form.get("ownder_id", type=int)
         type_id = request.form.get("type_id",type=int)
 
-        if db.session.get(Customers, owner_id) is None or db.session.get(AccountType, type_id) is None:
+        if db.session.get(Customer, owner_id) is None or db.session.get(AccountType, type_id) is None:
             flash("Choose a valid owner and account type.", category="error")
             return redirect(url_for("accounts.edit", account_number=account_number))
         account.owner_id = owner_id
