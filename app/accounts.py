@@ -4,9 +4,12 @@ from .models import AccountType, Customer, Account, Transaction
 from sqlalchemy import select, or_
 accounts = Blueprint('accounts', __name__)
 
+
+# Renders Accounts Home
 @accounts.route('/')
 def home():
     return render_template("/accounts/accounts.html")
+
 
 @accounts.route('/create',methods=['GET','POST'])
 def create():
