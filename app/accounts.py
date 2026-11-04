@@ -39,7 +39,7 @@ def edit(account_number):
         abort(404)
 
     if request.method == "POST":
-        owner_id = request.form.get("ownder_id", type=int)
+        owner_id = request.form.get("owner_id", type=int)
         type_id = request.form.get("type_id",type=int)
 
         if db.session.get(Customer, owner_id) is None or db.session.get(AccountType, type_id) is None:
@@ -64,7 +64,7 @@ def delete(account_number):
     account = db.session.get(Account, account_number)
     if account is None:
         abort(404)
-    has_txns = db.sessoin.scalars(select(Transaction).where(or_(Transaction.source_account==account_number, Transaction.destination_account==account_number)).limit(1)).first()
+    has_txns = db.session.scalars(select(Transaction).where(or_(Transaction.source_account==account_number, Transaction.destination_account==account_number)).limit(1)).first()
 
     if has_txns:
         flash("Can't delete an account that has transactions.", category="error")
