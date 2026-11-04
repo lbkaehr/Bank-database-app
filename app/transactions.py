@@ -1,17 +1,60 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from . import db
-from .models import Transaction
+from .models import Transaction, Account
 from sqlalchemy import select
 transactions = Blueprint('transactions', __name__)
 
 
 @transactions.route('/')
 def home():
-    return render_template("transactions/transactions.html")
+    account_number = request.args.get("account", type=int)
+    query = select(Transaction).order_by(Transaction.date_time.desc())
+    if account_number is not None:
+        query = query.where(or_(Transaction.source_account == account_number, Transaction.destination_account == account_number))
+    txns = db.session.scalars(query).all()
+    return render_template("transactions/transactions.html",txns=txns, account_number=account_number)
 
-@transactions.route('/create')
+@transactions.route('/create', methods=['GET','POST'])
 def create():
-    return render_template("transactions/form.html")
+    if request.method == "POST":
+        kind = request.form.get("kind")
+        src = request.form.get("source_account", type=int)
+        dst = request.form.get("destination_account", type=int)
+        amount_cents = request.form.get("amount_cents", type=int)
+
+        if kind == "deposit":
+            src = "Cash"
+        elif kind == "withdrawal":
+            dst = "Cash"
+        source = db.session.get(Account, src) if src else None
+        dest = db.session.get(Account,dst) if dst else None
+        error = None
+        if amount_cents is None or amount_cents <= 0:
+            error = "Amount must be a positive whole number of cents."
+        elif kind == "deposit" and dest is None:
+            error = "Choose an account to deposit into."
+        elif kind == "withdrawal" and source is None:
+            error = "Choose an account to withdraw from."
+        elif kind == "transfer" and (source is None or dest is None or src == dst):
+            error = "Choose two different accounts."
+        elif source is not None and source.balance_cents < amount_cents:
+            error = "Insufficient funds."
+
+        if error: 
+            flash(error,category="error")
+            return render_template(url_for("transactions.create"))
+
+        if source:
+            source.balance_cents -= amount_cents
+        if dest:
+            dest.balance_cents += amount_cents
+        db.session.add(Transaction(source_account=src, destination_account=dst, amount_cents=amount))
+        db.session.commit()
+        flash("Transaction recorded.", category="success")
+        return render_template("transactions/form.html")
+
+    accounts_list = db.session.scalars(select(Account).order_by(Account.account_number)).all()
+    return render_template("transactions/form.html", accounts=accounts_list)
 
 @transactions.route('/list')
 def list():
