@@ -1,22 +1,15 @@
-{% extends "base.html" %} {% block title %}Edit Account{% endblock %} {% block
-content %}
+{% extends "base.html" %}
+{% block title %}Edit Account{% endblock %}
+
+{% block content %}
 <h1 class="h3 my-4">Edit Account {{ account.account_number }}</h1>
 
-<form method="POST" style="max-width: 28rem">
+<form method="POST" style="max-width: 28rem;">
   <div class="mb-3">
     <label class="form-label">Owner</label>
     <select name="owner_id" class="form-select">
       {% for c in customers %}
-      <option
-        value="{{ c.customer_id }}"
-        {%
-        if
-        c.customer_id=""
-        ="account.owner_id"
-        %}selected{%
-        endif
-        %}
-      >
+      <option value="{{ c.customer_id }}" {% if c.customer_id == account.owner_id %}selected{% endif %}>
         {{ c.customer_name }}
       </option>
       {% endfor %}
@@ -27,16 +20,7 @@ content %}
     <label class="form-label">Type</label>
     <select name="type_id" class="form-select">
       {% for t in types %}
-      <option
-        value="{{ t.type_id }}"
-        {%
-        if
-        t.type_id=""
-        ="account.type_id"
-        %}selected{%
-        endif
-        %}
-      >
+      <option value="{{ t.type_id }}" {% if t.type_id == account.type_id %}selected{% endif %}>
         {{ t.type_name }}
       </option>
       {% endfor %}
@@ -45,22 +29,12 @@ content %}
 
   <div class="mb-3">
     <label class="form-label">Nickname (optional)</label>
-    <input
-      type="text"
-      name="account_name"
-      value="{{ account.account_name or '' }}"
-      class="form-control"
-    />
+    <input type="text" name="account_name" value="{{ account.account_name or '' }}" class="form-control">
   </div>
 
-  <p class="text-muted">
-    Balance: ${{ "{:,.2f}".format(account.balance_cents / 100) }} (changes
-    through transactions only)
-  </p>
+  <p class="text-muted">Balance: ${{ "{:,.2f}".format(account.balance_cents / 100) }} (changes through transactions only)</p>
 
   <button type="submit" class="btn btn-primary">Save</button>
-  <a href="{{ url_for('accounts.home') }}" class="btn btn-outline-secondary"
-    >Cancel</a
-  >
+  <a href="{{ url_for('accounts.home') }}" class="btn btn-outline-secondary">Cancel</a>
 </form>
 {% endblock %}
