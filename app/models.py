@@ -16,7 +16,7 @@ class Transaction(db.Model):
     source_account = db.Column(db.Integer, db.ForeignKey('accounts.account_number'),nullable=True)
     destination_account = db.Column(db.Integer, db.ForeignKey('accounts.account_number'),nullable=True)
     amount_cents = db.Column(db.BigInteger, nullable=False)
-    date_time = db.Column(db.Date, default=func.now())
+    date_time = db.Column(db.Date, default=func.current_date())
 
 
 class Account(db.Model):
@@ -29,12 +29,6 @@ class Account(db.Model):
     balance_cents = db.Column(db.BigInteger, default=0, nullable=False)
     owner = db.relationship("Customer")
     account_type = db.relationship("AccountType")
-
-class Card(db.Model):
-    __tablename__ = "cards"
-    card_number = db.Column(db.Integer, primary_key=True)
-    account_number = db.Column(db.Integer, db.ForeignKey('accounts.account_number'), nullable=False)
-    expiration_date = db.Column(db.Date, server_default=func.current_date(), nullable=False)
 
 
 class AccountType(db.Model):
