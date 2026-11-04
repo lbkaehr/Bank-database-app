@@ -7,12 +7,7 @@ transactions = Blueprint('transactions', __name__)
 
 @transactions.route('/')
 def home():
-    account_number = request.args.get("account", type=int)
-    query = select(Transaction).order_by(Transaction.date_time.desc())
-    if account_number is not None:
-        query = query.where(or_(Transaction.source_account == account_number, Transaction.destination_account == account_number))
-    txns = db.session.scalars(query).all()
-    return render_template("transactions/transactions.html",txns=txns, account_number=account_number)
+    return render_template("transactions/transactions.html")
 
 @transactions.route('/create', methods=['GET','POST'])
 def create():
@@ -48,7 +43,7 @@ def create():
             source.balance_cents -= amount_cents
         if dest:
             dest.balance_cents += amount_cents
-        db.session.add(Transaction(source_account=src, destination_account=dst, amount_cents=amount))
+        db.session.add(Transaction(source_account=src, destination_account=dst, amount_cents=amount_cents))
         db.session.commit()
         flash("Transaction recorded.", category="success")
         return render_template("transactions/form.html")
@@ -58,4 +53,11 @@ def create():
 
 @transactions.route('/list')
 def list():
-    return render_template("transactions/list.html")
+    account_number = request.args.get("account", type=int)
+    query = select(Transaction).order_by(Transaction.date_time.desc())
+    if account_number is not None:
+        query = query.where(or_(Transaction.source_account == account_number, Transaction.destination_account == account_number))
+    txns = db.session.scalars(query).all()
+        
+    return render_template("transactions/list.html",txns=txns, account_number=account_number)
+    
