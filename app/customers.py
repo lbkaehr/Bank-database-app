@@ -18,6 +18,8 @@ def create():
         phone=request.form.get('phone')
         customer_name=request.form.get('customer_name')
         customer=Customer.query.filter_by(ssn=ssn).first()
+
+        # Restrict customers to have different SSN's, name > 1 character, ssn > 1 digit
         if customer:
             flash('SSN in use. Customer already exists!', category='error')
         elif len(customer_name) < 2:
@@ -36,5 +38,6 @@ def create():
 
 @customers.route('/list')
 def list():
+    # Get rows for table and pass to customers/list.html
     rows = db.session.scalars(select(Customer).order_by(Customer.customer_name)).all()
     return render_template('customers/list.html', customers=rows)
