@@ -17,6 +17,7 @@ def create():
         dst = request.form.get("destination_account", type=int)
         amount_cents = request.form.get("amount_cents", type=int)
 
+        # set src / dst to cash if there is no other account
         if kind == "deposit":
             src = "Cash"
         elif kind == "withdrawal":
@@ -24,6 +25,8 @@ def create():
         source = db.session.get(Account, src) if src else None
         dest = db.session.get(Account,dst) if dst else None
         error = None
+
+        # basic error handling
         if amount_cents is None or amount_cents <= 0:
             error = "Amount must be a positive whole number of cents."
         elif kind == "deposit" and dest is None:
@@ -39,10 +42,13 @@ def create():
             flash(error,category="error")
             return render_template(url_for("transactions.create"))
 
+        # Update balances of source and destination accounts
         if source:
             source.balance_cents -= amount_cents
         if dest:
             dest.balance_cents += amount_cents
+
+        # Add transaction to database
         db.session.add(Transaction(source_account=src, destination_account=dst, amount_cents=amount_cents))
         db.session.commit()
         flash("Transaction recorded.", category="success")
