@@ -26,7 +26,7 @@ content %}
     {% for t in txns %}
     <tr>
       <td>{{ t.transaction_id }}</td>
-      <td>{{ t.date_time.strftime("%m/%d/%Y %I:%M %p") }}</td>
+      <td>{{ t.date_time.strftime("%m/%d/%Y") }}</td>
       <td>
         {% if t.source_account is none %}Deposit {% elif t.destination_account
         is none %}Withdrawal {% else %}Transfer{% endif %}

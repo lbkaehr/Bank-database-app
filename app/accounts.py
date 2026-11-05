@@ -1,8 +1,15 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
 from . import db
 from .models import AccountType, Customer, Account, Transaction
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, func
+from datetime import date
 accounts = Blueprint('accounts', __name__)
+
+def parse_date(value):
+    try:
+        return date.fromisoformat(value) if value else None
+    except ValueError:
+        return None
 
 
 # Renders Accounts Home
@@ -91,3 +98,48 @@ def delete(account_number):
         db.session.commit()
         flash("Account deleted", category='success')
     return redirect(url_for("accounts.home"))
+
+
+@accounts.route("/reports")
+def report():
+    # dropdown
+    owners = db.session.scalars(select(Customer).order_by(Customer.customer_name)).all()
+    account_types = db.session.scalars(select(AccountType).order_by(AccountType.type_name)).all()
+
+    start_date = parse_date(request.args.get("start_date"))
+    end_date = parse_date(request.args.get("end_date"))
+    owner_id = request.args.get("owner_id",type=int)
+    type_id = request.args.get("type_id",type=int)
+    show_results = request.args.get("run") == "1"
+
+    accounts = []
+    count = total = average = 0
+    if show_results:
+        filters = []
+        if start_date:
+            filters.append(Account.creation_date >= start_date)
+        if end_date:
+            filters.append(Account.creation_date <= end_date)
+        if owner_id:
+            filters.append(Account.owner_id == owner_id)
+        if type_id:
+            filters.append(Account.type_id == type_id)
+        accounts = db.session.scalars(select(Account).where(*filters).order_by(Account.creation_date.desc(),Account.account_number)).all()
+        count, total, average = db.session.execute(
+            select(
+                func.count(Account.account_number),
+                func.coalesce(func.sum(Account.balance_cents), 0),
+                func.coalesce(func.avg(Account.balance_cents), 0),
+            ).where(*filters)
+        ).one()
+    return render_template("accounts/report.html", 
+                    owners=owners, 
+                    account_types=account_types, 
+                    accounts=accounts, count=count, 
+                    total=total, 
+                    average=float(average), 
+                    start_date=request.args.get("start_date", ""),
+                    end_date=request.args.get("end_date", ""),
+                    owner_id=owner_id,
+                    type_id=type_id,
+                    show_results=show_results)

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-4">Accounts Report</h1>
+
+<form method="get" class="row g-3 mb-4">
+  <div class="col-md-3">
+    <label for="start_date" class="form-label">Created from</label>
+    <input type="date" class="form-control" id="start_date"
+           name="start_date" value="{{ start_date }}">
+  </div>
+
+  <div class="col-md-3">
+    <label for="end_date" class="form-label">Created to</label>
+    <input type="date" class="form-control" id="end_date"
+           name="end_date" value="{{ end_date }}">
+  </div>
+
+  <div class="col-md-3">
+    <label for="owner_id" class="form-label">Owner</label>
+    <select class="form-select" id="owner_id" name="owner_id">
+      <option value="">All owners</option>
+      {% for owner in owners %}
+        <option value="{{ owner.customer_id }}"
+                {% if owner.customer_id == owner_id %}selected{% endif %}>
+          {{ owner.customer_name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <label for="type_id" class="form-label">Account type</label>
+    <select class="form-select" id="type_id" name="type_id">
+      <option value="">All types</option>
+      {% for account_type in account_types %}
+        <option value="{{ account_type.type_id }}"
+                {% if account_type.type_id == type_id %}selected{% endif %}>
+          {{ account_type.type_name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  
+  <div class="col-12 mt-4">
+    <button type="submit" name="run" value="1" class="btn btn-primary">
+      Run Report
+    </button>
+    <a href="{{ url_for('accounts.report') }}" class="btn btn-outline-secondary">
+      Clear
+    </a>
+  </div>
+</form>
+
+{% if show_results %}
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h6">Accounts</h2>
+          <p class="fs-4 mb-0">{{ count }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h6">Total Balance</h2>
+          <p class="fs-4 mb-0">${{ "%.2f"|format(total / 100) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h6">Average Balance</h2>
+          <p class="fs-4 mb-0">${{ "%.2f"|format(average / 100) }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Account Number</th>
+        <th>Nickname</th>
+        <th>Owner</th>
+        <th>Type</th>
+        <th>Created</th>
+        <th class="text-end">Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for account in accounts %}
+        <tr>
+          <td>{{ account.account_number }}</td>
+          <td>{{ account.account_name or "—" }}</td>
+          <td>{{ account.owner.customer_name }}</td>
+          <td>{{ account.account_type.type_name }}</td>
+          <td>{{ account.creation_date }}</td>
+          <td class="text-end">${{ "%.2f"|format(account.balance_cents / 100) }}</td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="6" class="text-center">No accounts match these filters.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}
