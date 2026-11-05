@@ -1,7 +1,7 @@
 from . import db
 from sqlalchemy.sql import func
 
-
+# Tables for the database
 class Customer(db.Model):
     __tablename__ = "customers"
     customer_id = db.Column(db.Integer, primary_key=True)
