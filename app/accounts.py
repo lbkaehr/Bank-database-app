@@ -36,6 +36,7 @@ def create():
             balance_cents = 0
         elif balance_cents < 0:
             flash('Cannot have a negative starting balance', category='error')
+            return redirect(url_for("accounts.create"))
 
         # insert account into database
         new_Account = Account(owner_id = owner_id, account_name = account_name, type_id = type_id, balance_cents = balance_cents)
