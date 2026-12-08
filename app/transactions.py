@@ -22,35 +22,46 @@ def create():
             src = "Cash"
         elif kind == "withdrawal":
             dst = "Cash"
-        source = db.session.get(Account, src) if src else None
-        dest = db.session.get(Account,dst) if dst else None
-        error = None
+        try: 
+            locked = {}
+            for num in sorted(n for n in (src, dst) if n is not None):
+                locked[num] = db.session.get(Account, num, with_for_update=True)
+            source = locked.get(src)
+            dest = locked.get(dst)
+            
+            error = None
 
-        # basic error handling
-        if amount_cents is None or amount_cents <= 0:
-            error = "Amount must be a positive whole number of cents."
-        elif kind == "deposit" and dest is None:
-            error = "Choose an account to deposit into."
-        elif kind == "withdrawal" and source is None:
-            error = "Choose an account to withdraw from."
-        elif kind == "transfer" and (source is None or dest is None or src == dst):
-            error = "Choose two different accounts."
-        elif source is not None and source.balance_cents < amount_cents:
-            error = "Insufficient funds."
+            # basic error handling
+            if amount_cents is None or amount_cents <= 0:
+                error = "Amount must be a positive whole number of cents."
+            elif kind == "deposit" and dest is None:
+                error = "Choose an account to deposit into."
+            elif kind == "withdrawal" and source is None:
+                error = "Choose an account to withdraw from."
+            elif kind == "transfer" and (source is None or dest is None or src == dst):
+                error = "Choose two different accounts."
+            elif source is not None and source.balance_cents < amount_cents:
+                error = "Insufficient funds."
 
-        if error: 
-            flash(error,category="error")
+            if error: 
+                db.session.rollback() #release locks
+                flash(error,category="error")
+                return render_template(url_for("transactions.create"))
+
+            # Update balances of source and destination accounts
+            if source:
+                source.balance_cents -= amount_cents
+            if dest:
+                dest.balance_cents += amount_cents
+
+            # Add transaction to database
+            db.session.add(Transaction(source_account=src, destination_account=dst, amount_cents=amount_cents))
+            db.session.commit()
+        except SQLAlchemyError:
+            db.session.rollback()
+            flash("Transaction failed, no changes were made", category="error")
             return render_template(url_for("transactions.create"))
 
-        # Update balances of source and destination accounts
-        if source:
-            source.balance_cents -= amount_cents
-        if dest:
-            dest.balance_cents += amount_cents
-
-        # Add transaction to database
-        db.session.add(Transaction(source_account=src, destination_account=dst, amount_cents=amount_cents))
-        db.session.commit()
         flash("Transaction recorded.", category="success")
         return render_template("transactions/form.html")
 
