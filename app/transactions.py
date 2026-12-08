@@ -20,9 +20,9 @@ def create():
 
         # set src / dst to cash if there is no other account
         if kind == "deposit":
-            src = "Cash"
+            src = None
         elif kind == "withdrawal":
-            dst = "Cash"
+            dst = None
         try: 
             locked = {}
             for num in sorted(n for n in (src, dst) if n is not None):
@@ -47,7 +47,7 @@ def create():
             if error: 
                 db.session.rollback() #release locks
                 flash(error,category="error")
-                return render_template(url_for("transactions.create"))
+                return redirect(url_for("transactions.create"))
 
             # Update balances of source and destination accounts
             if source:
@@ -61,10 +61,10 @@ def create():
         except SQLAlchemyError:
             db.session.rollback()
             flash("Transaction failed, no changes were made", category="error")
-            return render_template(url_for("transactions.create"))
+            return redirect(url_for("transactions.create"))
 
         flash("Transaction recorded.", category="success")
-        return render_template("transactions/form.html")
+        return redirect(url_for("transactions.list"))
 
     accounts_list = db.session.scalars(select(Account).order_by(Account.account_number)).all()
     return render_template("transactions/form.html", accounts=accounts_list)
