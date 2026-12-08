@@ -17,7 +17,10 @@ class Transaction(db.Model):
     destination_account = db.Column(db.Integer, db.ForeignKey('accounts.account_number'),nullable=True)
     amount_cents = db.Column(db.BigInteger, nullable=False)
     date_time = db.Column(db.Date, default=func.current_date())
-
+    __table_args__ = (
+        db.Index("ix_txn_source", "source_account"),
+        db.Index("ix_txn_destination", "destination_account"),
+    )
 
 class Account(db.Model):
     __tablename__ = "accounts"
@@ -29,6 +32,10 @@ class Account(db.Model):
     balance_cents = db.Column(db.BigInteger, default=0, nullable=False)
     owner = db.relationship("Customer")
     account_type = db.relationship("AccountType")
+    __table_args__ = (
+        db.Index("ix_accounts_owner_created", "owner_id", "creation_date"),
+        db.Index("ix_accounts_type_created", "type_id", "creation_date"),
+    )
 
 
 class AccountType(db.Model):
