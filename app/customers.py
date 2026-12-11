@@ -25,7 +25,7 @@ def create():
         elif len(customer_name) < 2:
             flash('Customer Name must be greater than 1 character', category='error')
         elif len(ssn) < 2:
-            flash('SSN must be larger than 1 character')
+            flash('SSN must be larger than 1 character', category='error')
         else:
             #add customer to database
             new_customer=Customer(customer_name=customer_name, ssn=ssn, email=email, phone=phone)
