@@ -35,3 +35,20 @@ def create_database(app):
                 AccountType(type_id=2, type_name="Savings")
             ])
             db.session.commit()
+
+def enable_sqlite_transactions(app):
+    from sqlalchemy import event
+    with app.app_context():
+        engine = db.engine
+        if engine.dialect.name != "sqlite":
+            return
+
+        # Everytime the database gets a new connection
+        @event.listens_for(engine, "connect")
+        def _no_driver_transactions(dbapi_conn, _):
+            dbapi_conn.isolation_level = None # Tell sqlite to stop starting transactions on its own
+
+        # Everytime a new transaction starts
+        @event.listens_for(engine, "begin")
+        def _begin(conn):
+            conn.exec_driver_sql("BEGIN IMMEDIATE") # Claim write lock as soon as transaction starts
