@@ -31,6 +31,10 @@ def create():
         type_id = request.form.get('type_id',type=int)
         balance_cents = request.form.get('balance_cents',type=int)
 
+        if owner_id is None:
+            flash('Create a customer first.', category='error')
+            return redirect(url_for("accounts.create"))
+
         # Restrict balance to 0 or higher
         if balance_cents is None:
             balance_cents = 0
