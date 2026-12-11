@@ -6,6 +6,7 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     db.init_app(app)
+    enable_sqlite_transactions(app)
 
     # Import blueprints
     from .views import views
